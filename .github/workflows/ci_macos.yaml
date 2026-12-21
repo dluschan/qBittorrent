@@ -56,25 +56,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install dependencies
-        uses: nick-fields/retry@ad984534de44a9489a53aefd81eb77f87c70dc60 # v4.0.0
-        env:
-          HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: 1
-          HOMEBREW_NO_INSTALL_CLEANUP: 1
-        with:
-          timeout_seconds: 90
-          retry_wait_seconds: 20
-          max_attempts: 6
-          command: |
-            brew update > /dev/null
-            # already preinstalled on the image: cmake ninja
-            brew install zlib
-
       - name: Setup ccache
         uses: Chocobo1/setup-ccache-action@ccc034167d57f9a0f3248c21b633819fcf331757 # v1.5.11
         with:
           store_cache: ${{ (github.repository != 'qbittorrent/qBittorrent') || (github.ref == 'refs/heads/master') }}
-          update_packager_index: false
           ccache_options: |
             max_size=1G
 
@@ -215,8 +200,10 @@ jobs:
           # verify that nothing in the bundle requires a newer macOS than MACOSX_DEPLOYMENT_TARGET
           tooNew=0
           while IFS= read -r -d '' file; do
-            for minos in $(otool -l "$file" 2>/dev/null | awk '/minos/ {print $2}' | sort -u); do
-              if [ "$(printf '%s\n%s\n' "$MACOSX_DEPLOYMENT_TARGET" "$minos" | sort -V | tail -1)" != "$MACOSX_DEPLOYMENT_TARGET" ]; then
+            minosList=$(otool -l "$file" 2>/dev/null | awk '/minos/ {print $2}' | sort -u)
+            for minos in $minosList; do
+              newest=$(printf '%s\n%s\n' "$MACOSX_DEPLOYMENT_TARGET" "$minos" | sort -V | tail -1)
+              if [ "$newest" != "$MACOSX_DEPLOYMENT_TARGET" ]; then
                 echo "::error::$file requires macOS $minos, but MACOSX_DEPLOYMENT_TARGET is $MACOSX_DEPLOYMENT_TARGET"
                 tooNew=1
               fi
