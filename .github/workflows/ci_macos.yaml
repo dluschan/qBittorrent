@@ -38,7 +38,7 @@ jobs:
             boost_sha256: "2575e74ffc3ef1cd0babac2c1ee8bdb5782a0ee672b1912da40e5b4b591ca01f"
             libt_build_flags: ""
         qbt_gui: ["GUI=ON", "GUI=OFF"]
-        qt_version: ["6.12.1"]
+        qt_version: ["6.11.3"]
 
     env:
       boost_path: "${{ github.workspace }}/../boost"
@@ -47,7 +47,7 @@ jobs:
       openssl_version: "3.5.10"
       openssl_sha256: "809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03"
       # minimum supported macOS version; must not be lower than what the Qt in use supports (Qt 6.12: 14.4)
-      MACOSX_DEPLOYMENT_TARGET: "14.4"
+      MACOSX_DEPLOYMENT_TARGET: "13.0"
       osx_architectures: "arm64;x86_64"
 
     steps:
